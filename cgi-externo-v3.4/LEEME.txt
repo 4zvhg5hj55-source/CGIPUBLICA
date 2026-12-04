@@ -1,0 +1,55 @@
+CGI Andalucía RP - WEB EXTERNA  (v3.4.0)
+======================================
+Segundo Worker de Cloudflare con la portada pública de la CGI, en dos apartados:
+  · «Informar de sospechas»: para todo el Cuerpo Nacional de Policía, con un código personal de un solo uso que genera la CGI.
+  · «Acceso de aspirantes»: usuario y contraseña (las cuentas se crean en la CGI > Aspirantes > Cuentas).
+    Desarrollador y Co-Desarrollador pueden entrar ahí con su cuenta de la CGI en modo revisión (ven todas las notas de aspirantes, solo lectura).
+En la portada sale también el aviso de confidencialidad de la CGI. El formulario de sospecha se puede guardar como borrador y seguir otro día con el mismo código.
+v3.4.0 (funciona con la CGI v3.3.2; la CGI NO hay que tocarla): nuevo diseño, igual que la CGI.
+      · Entrada: el panel azul con el escudo y la placa del CNP igual que en la CGI y, a la derecha, dos pestañas:
+        «Informar de sospechas» y «Acceso de aspirantes». Recuerda la última pestaña usada; también se puede enlazar directamente
+        con …/#sospechas o …/#aspirantes.
+      · Dentro: barra lateral como la de la CGI (secciones, nombre, rango y placa), tarjetas y ventanas con el mismo estilo.
+      · Modo claro / oscuro con el mismo botón que la CGI (en la entrada y en la barra lateral). Si no se elige, sigue al del dispositivo.
+      · Aspirantes: «Mis notas» con buscador y filtros (con comentario del mando, comentario nuevo, con fotos), «Nueva nota» como página
+        propia (el texto se guarda como borrador en el navegador mientras se escribe) y «Mi cuenta» con sus datos, el acceso anterior
+        y el cambio de contraseña (con medidor de seguridad y ojo para verla).
+      · Sospechas: el formulario y el estado van dentro de la barra lateral; el estado se ve con pasos (Recibida → Se está
+        investigando → Completada), el mensaje de la CGI y lo que añadiste. La cuenta atrás del código sale también en la barra.
+      · Al salir de un formulario con cambios pregunta antes en una ventana. Se adapta al móvil.
+v3.3.2 (necesita la CGI v3.3.2): si la CGI obliga a un aspirante a cambiar la contraseña, al entrar se le explica el motivo; no puede repetir
+      la actual ni ninguna de sus 5 últimas.
+v3.3.1 (necesita la CGI v3.3.1): blindaje extra. El worker solo acepta datos en JSON (un formulario de otra web no puede colar peticiones)
+      y frena a quien pase de 300 peticiones por minuto desde una red; la CGI aplica además 120 por minuto, trata IPv6 por bloques /64 y avisa
+      de ataques masivos. Al entrar se manda el tipo de dispositivo (pantalla, sistema, modelo si el navegador lo da) para el historial de
+      accesos del Centro de seguridad de la CGI.
+v3.3 (necesita la CGI v3.3): verificación en dos pasos al entrar (para las cuentas que la tienen, p. ej. desarrolladores en modo revisión),
+      contraseñas robustas (mínimo 10 caracteres con letras y números), campo trampa contra robots, la duración de la sesión la marca la política
+      de la CGI, y cabeceras de seguridad estrictas (CSP, HSTS, sin marcos, sin Referer). El código de la página pasa a public/app.js.
+v3.2: arreglado el texto muy largo que no dejaba abrir las notas; notas de hasta 20 000 caracteres con contador.
+v3.1: cuenta atrás del código, autoguardado del borrador cada minuto, aviso de novedades, comentario del mando en las notas y aviso antes de que caduque la sesión.
+Esta web NO guarda nada: reenvía cada petición a la CGI principal con una clave compartida (EXT_KEY) y todo se gestiona y se copia allí.
+Solo reenvía las rutas propias de sospechas y aspirantes; nada más de la CGI es accesible desde aquí.
+
+PUESTA EN MARCHA (Node.js 18+; la CGI v3.0 ya desplegada)
+  1. Descomprime este zip en una carpeta DISTINTA de la de la CGI y abre una terminal en ella.   2. npm install
+  3. npx wrangler secret put EXT_KEY      -> pega EXACTAMENTE la misma clave que pusiste en la CGI (Workers > cgi-andaluciarp > Settings > Variables and Secrets)
+  4. npx wrangler login   5. npx wrangler deploy
+  6. Abre https://cgipublica.<tu-subdominio>.workers.dev (o el dominio que le asignes) y reparte ese enlace.
+
+CONEXIÓN CON LA CGI
+  wrangler.jsonc trae  "services": [{ "binding": "CGI", "service": "cgiandalucia" }]  = conexión directa e interna con el Worker de la CGI (su nombre en el panel de Cloudflare).
+  Si tu CGI tiene otro nombre en el panel (Workers & Pages), cámbialo aquí. Alternativa: quitar "services" y poner "vars": { "CGI_URL": "https://…" }.
+  Si falta EXT_KEY o no coincide con la de la CGI, la web dice que «no está configurada» y no deja entrar.
+
+GITHUB (Workers Builds)
+  Crea un proyecto de Worker aparte para esta web, con «Root directory» = la carpeta donde están ESTE package.json y ESTE wrangler.jsonc.
+  El secreto EXT_KEY se pone en el panel del Worker (Settings > Variables and Secrets), no en el repositorio.
+
+ACTUALIZAR
+  Sustituye src/, public/, package.json y LEEME.txt y vuelve a desplegar (en public/ hay archivos nuevos: theme.js y placa.png). Aquí no hay datos que perder: todo está en la CGI.
+
+LÍMITES
+  Sospecha: hasta 10 sospechosos y 7 fotos; luego hasta 10 aportaciones con 7 fotos cada una. Notas de aspirante: hasta 12 fotos.
+  Las fotos se reducen en el navegador a 1280 px (JPEG). Máximo 14 MB por envío. 3 códigos incorrectos = 15 minutos de espera.
+  Uso exclusivo del servidor de rol Andalucía RP. Contenido de ficción; no es una web oficial.
