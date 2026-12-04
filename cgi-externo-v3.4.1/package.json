@@ -1,0 +1,9 @@
+{
+  "name": "cgi-externo",
+  "version": "3.4.1",
+  "private": true,
+  "type": "module",
+  "description": "Web externa de la CGI (sospechas y aspirantes) - uso exclusivo de Andalucía RP (ficción de rol) - Cloudflare Workers",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
