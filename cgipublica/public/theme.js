@@ -1,0 +1,2 @@
+// Tema claro/oscuro antes de pintar la página (evita el parpadeo), igual que en la CGI. Archivo aparte por la política de seguridad (CSP: sin scripts en línea).
+(function(){var t;try{t=localStorage.getItem('cgi-ext-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();
